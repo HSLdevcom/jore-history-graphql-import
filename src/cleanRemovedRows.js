@@ -6,7 +6,7 @@ import { createQueue } from './util/createQueue.js'
 import etl from 'etl'
 import { getIndexForTable, createLineParser, NS_PER_SEC } from './database.js'
 import { getKnex } from './knex.js'
-import { GEOMETRY_TABLE_NAME, QUEUE_SIZE } from './constants.js'
+import { CLEANUP_RETENTION_INTERVAL, GEOMETRY_TABLE_NAME, QUEUE_SIZE } from './constants.js'
 import { uniqBy } from 'lodash-es'
 import { createPrimaryKey } from './util/createPrimaryKey.js'
 
@@ -79,13 +79,26 @@ export async function removeAllDataFromTable(tableName) {
 }
 
 export async function cleanupOldRows() {
+  const intervalCheck = await knex.raw("SELECT ?::interval > INTERVAL '0' AS valid", [
+    CLEANUP_RETENTION_INTERVAL,
+  ])
+  if (!intervalCheck.rows[0].valid) {
+    throw new Error('CLEANUP_RETENTION_INTERVAL must be a positive PostgreSQL interval')
+  }
+
   for (const tableName of Object.keys(schema)) {
     const tableId = `jore.${tableName}`
 
+    if (!(await knex.schema.withSchema('jore').hasColumn(tableName, 'date_updated'))) {
+      console.log(`Skipping stale row cleanup for ${tableName}: date_updated does not exist.`)
+      continue
+    }
+
     const result = await knex.transaction((trx) =>
-      trx.raw(`DELETE FROM ?? WHERE ?? < NOW() - INTERVAL '2 years';`, [
+      trx.raw('DELETE FROM ?? WHERE ?? < NOW() - ?::interval;', [
         tableId,
         'date_updated',
+        CLEANUP_RETENTION_INTERVAL,
       ])
     )
 

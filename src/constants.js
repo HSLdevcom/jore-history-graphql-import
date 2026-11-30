@@ -55,6 +55,7 @@ export const AZURE_UPLOAD_CONTAINER = secretsEnv.AZURE_UPLOAD_CONTAINER || 'jore
 export const SLACK_WEBHOOK_URL = secretsEnv.SLACK_WEBHOOK_URL || ''
 export const SLACK_MONITOR_MENTION = secretsEnv.SLACK_MONITOR_MENTION || ''
 export const ENVIRONMENT = secretsEnv.ENVIRONMENT || 'unknown'
+export const CLEANUP_RETENTION_INTERVAL = secretsEnv.CLEANUP_RETENTION_INTERVAL || '2 years'
 
 // There are some special considerations for the geometry table
 export const GEOMETRY_TABLE_NAME = 'geometry'
