@@ -64,7 +64,7 @@
     "through2": "^3.0.1",
     "through2-concurrent": "^2.0.0",
     "unique-stream": "^2.3.1",
-    "unzipper": "^0.10.0"
+    "unzipper": "^0.12.4"
   },
   "devDependencies": {
     "babel-eslint": "^10.0.1",
