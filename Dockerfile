@@ -1,4 +1,4 @@
-FROM hsldevcom/infodevops-docker-base-images:22-node-edge AS build
+FROM hsldevcom/infodevops-docker-base-images:24-node-edge AS build
 
 WORKDIR /opt/jore
 
@@ -8,7 +8,7 @@ RUN npm ci
 COPY src ./src
 RUN npm prune --omit=dev
 
-FROM hsldevcom/infodevops-docker-base-images:22-node-edge AS production
+FROM hsldevcom/infodevops-docker-base-images:24-node-edge AS production
 
 ENV NODE_ENV=production
 WORKDIR /opt/jore
